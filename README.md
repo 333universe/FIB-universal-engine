@@ -43,7 +43,7 @@ See [MANIFESTO.md](MANIFESTO.md) for the full specification and [tests/test_regi
 
 ## Support This Independent Research
 
-This engine is built and maintained from an Android phone by an independent researcher on a fixed Social Security income, and it is released free under the [CC0-1.0 Public Domain license](LICENSE).
+This engine is built and maintained from by an independent researcher on a fixed Social Security income, and it is released free under the [CC0-1.0 Public Domain license](LICENSE).
 
 Modest hardware or compute sponsorship directly funds a basic laptop, reliable connectivity, and expanded multi-agent benchmarks.
 
