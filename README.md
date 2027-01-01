@@ -6,7 +6,7 @@ The FIB Universal Engine prevents autonomous AI agents, software services, and o
 
 ![Self-Healing Trajectory vs. Orbital Trap](assets/decision_audit_demo.png)
 
-![Self-Healing Trajectory vs. Orbital Trap](assets/assets/decision_audit_demo_comparison.png)
+![Self-Healing Trajectory vs. Orbital Trap](assets/decision_audit_demo_comparison.png)
 
 ## Interactive Demos (Zero Setup)
 
