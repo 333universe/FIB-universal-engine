@@ -1,6 +1,6 @@
 """
-fib_core/kernel.py
-The Universal Fill-in-the-Blank (FIB) Recursive State Machine.
+fib_core/kernel.py (v2.0)
+The Universal Fill-in-the-Blank (FIB) Recursive State Machine with Closed-Loop Self-Auditing.
 
 Implements:
     Psi_{n+1} = Sum_{i=1..3} [ ((1 - eps) / 3) * Phi_i(Psi_n) ] + A(eps * Delta_V_n)
@@ -8,7 +8,6 @@ Implements:
 
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional
-
 
 @dataclass
 class SystemState:
@@ -36,17 +35,14 @@ class SystemState:
             return "CHAOTIC_COLLAPSE (Over-Unconstrained)"
         return "GENERATIVE_EMERGENCE (FIB Sweet Spot)"
 
-
-# Type aliases for the four pluggable FIB interfaces
 SlotFunction = Callable[[SystemState, Any], Dict[str, Any]]
 AlgedonicOperator = Callable[[SystemState, Dict[str, Any]], Optional[str]]
 
-
 class FIBKernel:
     """
-    Invariant Universal Core Engine.
-    Domain-agnostic: grows into AI swarms, VSM organizations, software, or biology
-    by plugging domain-specific functions into the three 0.3333 slots and 0.0001 bus.
+    Invariant Universal Core Engine (v2.0).
+    Supports optional closed-loop self-auditing (`auto_audit=True`), wiring the
+    Topological & Trajectory Audit directly into the 0.0001 algedonic reflex bus.
     """
 
     def __init__(
@@ -58,6 +54,7 @@ class FIBKernel:
         algedonic_handler: AlgedonicOperator,
         epsilon: float = 0.0001,
         parent: Optional["FIBKernel"] = None,
+        auto_audit: bool = False,
     ):
         if not (0.0 <= epsilon <= 1.0):
             raise ValueError("Epsilon (remainder) must be between 0.0 and 1.0.")
@@ -68,12 +65,35 @@ class FIBKernel:
         self.structure_fn = structure_fn
         self.algedonic_handler = algedonic_handler
         self.state = SystemState(epsilon=epsilon)
-        self.parent = parent  # Enables fractal VSM nesting
+        self.parent = parent
+        self.auto_audit = auto_audit
         self.history: List[Dict[str, Any]] = []
 
     def emit_algedonic(self, signal: Dict[str, Any]) -> None:
         """Injects an unabsorbed variety signal (Delta_V) into the 0.0001 bus."""
         self.state.algedonic_queue.append(signal)
+
+    def _process_algedonic_bus(self) -> tuple[List[str], List[Dict[str, Any]]]:
+        """Drains the 0.0001 remainder queue via the Algedonic Operator A(eps * Delta_V)."""
+        emerged: List[str] = []
+        escalated: List[Dict[str, Any]] = []
+
+        if self.state.epsilon > 0.0:
+            while self.state.algedonic_queue:
+                signal = self.state.algedonic_queue.pop(0)
+                new_capability = self.algedonic_handler(self.state, signal)
+
+                if new_capability:
+                    if new_capability not in self.state.emergent_capabilities:
+                        self.state.emergent_capabilities.append(new_capability)
+                        emerged.append(new_capability)
+                elif self.parent is not None:
+                    self.parent.emit_algedonic(signal)
+                    escalated.append(signal)
+        else:
+            self.state.algedonic_queue.clear()
+
+        return emerged, escalated
 
     def step(
         self,
@@ -103,25 +123,31 @@ class FIBKernel:
         if external_shock:
             self.emit_algedonic(external_shock)
 
-        emerged: List[str] = []
-        escalated: List[Dict[str, Any]] = []
+        emerged, escalated = self._process_algedonic_bus()
 
-        if self.state.epsilon > 0.0:
-            while self.state.algedonic_queue:
-                signal = self.state.algedonic_queue.pop(0)
-                new_capability = self.algedonic_handler(self.state, signal)
+        # 5. CLOSED-LOOP SELF-AUDIT (v2.0): Inline Topological & Trajectory Immune Reflex
+        self_audit_verdict = None
+        if self.auto_audit:
+            from fib_core.audit import audit_kernel
 
-                if new_capability:
-                    if new_capability not in self.state.emergent_capabilities:
-                        self.state.emergent_capabilities.append(new_capability)
-                        emerged.append(new_capability)
-                elif self.parent is not None:
-                    # Axiom III: Unresolved local friction escalates up to parent VSM layer
-                    self.parent.emit_algedonic(signal)
-                    escalated.append(signal)
-        else:
-            # Regime 1 (eps = 0): Total symmetry freezes adaptation
-            self.state.algedonic_queue.clear()
+            self_audit_verdict = audit_kernel(self)
+            if not self_audit_verdict["compliant"]:
+                # Automatically clamp chaotic drift back to the 0.0001 FIB sweet spot
+                if self.state.epsilon >= 0.5:
+                    self.state.epsilon = 0.0001
+
+                # Inject corrective algedonic signal for any failed topological gate
+                for warn in self_audit_verdict["warnings"]:
+                    self.emit_algedonic({
+                        "type": "SELF_AUDIT_CORRECTION",
+                        "warning": warn,
+                        "trajectory": self_audit_verdict["trajectory"]["basin"],
+                    })
+
+                # Process immediate immune response
+                immune_emerged, immune_escalated = self._process_algedonic_bus()
+                emerged.extend(immune_emerged)
+                escalated.extend(immune_escalated)
 
         record = {
             "system": self.name,
@@ -132,6 +158,7 @@ class FIBKernel:
             "emerged_this_cycle": emerged,
             "escalated_to_parent": escalated,
             "active_capabilities": list(self.state.emergent_capabilities),
+            "self_audit_compliant": self_audit_verdict["compliant"] if self_audit_verdict else None,
         }
         self.history.append(record)
         return record
