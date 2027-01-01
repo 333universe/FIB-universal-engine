@@ -1,12 +1,6 @@
 """
 tests/test_regimes.py
-Automated Regime Verification & Fractal Nesting Tests for the FIB Universal Engine.
-
-Verifies:
-1. Regime 1 (eps = 0.0): Frozen equilibrium — zero emergence under shock.
-2. Regime 2 (eps = 0.0001): Generative emergence — algedonic loop adapts & complies.
-3. Regime 3 (eps >= 0.5): Chaotic collapse — over-unconstrained regime detection.
-4. Fractal Recursion: Child VSM unit escalating unresolved 0.0001 signals to parent.
+Automated Regime, Trajectory & Self-Referential Audit Tests for the FIB Universal Engine.
 """
 
 import unittest
@@ -16,7 +10,6 @@ from adapters.ai_swarm import create_ai_swarm
 from adapters.business_vsm import create_business_vsm
 from adapters.bio_evolution import create_bio_evolution
 from adapters.software_healing import create_software_healing
-
 
 class TestFIBRegimes(unittest.TestCase):
 
@@ -43,17 +36,14 @@ class TestFIBRegimes(unittest.TestCase):
         ]
 
         for engine, shock_input, expected_trait in scenarios:
-            # Cycle 1: Hits shock and triggers 0.0001 algedonic adaptation
             r1 = engine.step(shock_input)
             self.assertIn(expected_trait, r1["emerged_this_cycle"])
             self.assertIn("GENERATIVE_EMERGENCE", r1["regime"])
 
-            # Cycle 2: Uses newly locked-in 0.3333 capability to resolve cleanly
             r2 = engine.step(shock_input)
             self.assertEqual(r2["emerged_this_cycle"], [])
             self.assertIn(expected_trait, r2["active_capabilities"])
 
-            # Verify 5-Point FIB Standard Compliance
             report = audit_kernel(engine)
             self.assertTrue(report["compliant"], f"{engine.name} failed audit: {report['warnings']}")
 
@@ -70,7 +60,6 @@ class TestFIBRegimes(unittest.TestCase):
         """Unresolved 0.0001 anomalies in a child kernel must escalate to the parent VSM layer."""
         parent_vsm = create_business_vsm(name="Parent_Enterprise", epsilon=0.0001)
 
-        # Child unit handles local tasks, but escalates enterprise-level shocks upward
         child_unit = FIBKernel(
             name="Local_Unit_S1",
             foundation_fn=lambda s, x: {"rules": {"unit_active": True}},
@@ -79,7 +68,7 @@ class TestFIBRegimes(unittest.TestCase):
                 "output": "Escalating unknown shock",
                 "anomaly": {"type": "ALGEDONIC_OPPORTUNITY", "pivot": "enterprise_sla_tier"},
             },
-            algedonic_handler=lambda s, sig: None,  # Child cannot solve locally
+            algedonic_handler=lambda s, sig: None,
             epsilon=0.0001,
             parent=parent_vsm,
         )
@@ -87,11 +76,50 @@ class TestFIBRegimes(unittest.TestCase):
         child_res = child_unit.step("Enterprise client request")
         self.assertEqual(len(child_res["escalated_to_parent"]), 1)
 
-        # Parent processes the escalated 0.0001 remainder on its next cycle
         parent_res = parent_vsm.step("Review escalated signals")
         self.assertIn("enterprise_sla_tier", parent_res["emerged_this_cycle"])
 
+    def test_orbital_trap_trajectory(self):
+        """Audit must catch a system heading within bounds that fails to land within a resolution."""
+        trapped_system = FIBKernel(
+            name="Trapped_Loop",
+            foundation_fn=lambda s, x: {"rules": {"active": True}},
+            environment_fn=lambda s, x: {"context": {"input": x}},
+            structure_fn=lambda s, x: {"output": "BLOCKED: Recurring unresolved friction"},
+            algedonic_handler=lambda s, sig: None,
+            epsilon=0.0001,
+        )
+
+        for _ in range(3):
+            trapped_system.step("Unresolvable shock")
+
+        report = audit_kernel(trapped_system)
+        self.assertTrue(report["trajectory"]["heading_within"])
+        self.assertFalse(report["trajectory"]["landing_within"])
+        self.assertIn("ORBITAL_TRAP", report["trajectory"]["basin"])
+        self.assertFalse(report["compliant"])
+
+    def test_self_referential_audit(self):
+        """The Topological Audit running inside a FIBKernel must evaluate itself as compliant."""
+        target = create_ai_swarm(name="Target_Swarm", epsilon=0.0001)
+        target.step("Analyze CSV")
+
+        meta_audit_engine = FIBKernel(
+            name="Self_Auditing_Meta_Kernel",
+            foundation_fn=lambda s, k: {"rules": {"invariants": ["fit", "match", "add_up", "trajectory"]}},
+            environment_fn=lambda s, k: {"context": {"target_system": k.name, "target_cycle": k.state.cycle}},
+            structure_fn=lambda s, k: {"output": audit_kernel(k)},
+            algedonic_handler=lambda s, sig: sig.get("upgrade"),
+            epsilon=0.0001,
+        )
+
+        meta_step = meta_audit_engine.step(target)
+        target_verdict = meta_step["output"]
+        self.assertTrue(target_verdict["compliant"])
+
+        # Audit the meta-audit engine itself
+        self_verdict = audit_kernel(meta_audit_engine)
+        self.assertTrue(self_verdict["compliant"], f"Self-audit failed: {self_verdict['warnings']}")
 
 if __name__ == "__main__":
     unittest.main()
-
