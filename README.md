@@ -4,6 +4,8 @@ A Cybernetic Operating System, Virtual Processor, and Self-Healing Engine (1.0 â
 
 The FIB Universal Engine prevents autonomous AI agents, software services, and organizational systems from stalling in infinite failure loops (ORBITAL_TRAP). By reserving an irreducible 0.0001 asymmetry channel alongside three 0.3333 functional slots, unabsorbed shocks trigger real-time adaptation and guide systems back into a VIABLE_ATTRACTOR.
 
+![Self-Healing Trajectory vs. Orbital Trap](assets/decision_audit_demo.png)
+
 ## Interactive Demos (Zero Setup)
 
 - **Project & AI Decision Auditor:** Open [notebooks/FIB_Decision_Auditor.ipynb](notebooks/FIB_Decision_Auditor.ipynb) in Google Colab to stress-test systems with interactive sliders.
