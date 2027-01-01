@@ -1,6 +1,6 @@
 """
 tests/test_regimes.py
-Automated Regime, Trajectory & Self-Referential Audit Tests for the FIB Universal Engine.
+Automated Regime, Trajectory, Self-Referential & Nested VSM Tests for FIB Universal Engine v2.0.
 """
 
 import unittest
@@ -10,6 +10,7 @@ from adapters.ai_swarm import create_ai_swarm
 from adapters.business_vsm import create_business_vsm
 from adapters.bio_evolution import create_bio_evolution
 from adapters.software_healing import create_software_healing
+from adapters.nested_vsm import create_nested_vsm
 
 class TestFIBRegimes(unittest.TestCase):
 
@@ -27,7 +28,7 @@ class TestFIBRegimes(unittest.TestCase):
         self.assertFalse(report["compliant"])
 
     def test_regime_2_generative_emergence_all_adapters(self):
-        """When epsilon = 0.0001, all four domain branches must self-adapt and pass audit."""
+        """When epsilon = 0.0001, all four single-layer domain branches must self-adapt."""
         scenarios = [
             (create_ai_swarm(epsilon=0.0001), "Scrape live web data", "web_browser_agent"),
             (create_business_vsm(epsilon=0.0001), "High user churn spike", "self_serve_onboarding"),
@@ -114,13 +115,11 @@ class TestFIBRegimes(unittest.TestCase):
         )
 
         meta_step = meta_audit_engine.step(target)
-        target_verdict = meta_step["output"]
-        self.assertTrue(target_verdict["compliant"])
+        self.assertTrue(meta_step["output"]["compliant"])
 
-        # Audit the meta-audit engine itself
         self_verdict = audit_kernel(meta_audit_engine)
         self.assertTrue(self_verdict["compliant"], f"Self-audit failed: {self_verdict['warnings']}")
-        
+
     def test_v2_closed_loop_self_audit_healing(self):
         """With auto_audit=True, the kernel detects its own orbital trap and self-heals."""
         def adaptive_algedonic(state, signal):
@@ -144,18 +143,45 @@ class TestFIBRegimes(unittest.TestCase):
             auto_audit=True,
         )
 
-        # Cycles 1-3 hit an unflagged blocker until Cycle 3 triggers ORBITAL_TRAP
         self_healing_core.step("Unknown shock")
         self_healing_core.step("Unknown shock")
         c3 = self_healing_core.step("Unknown shock")
 
-        # Self-audit catches the orbital trap at the end of Cycle 3 and injects the patch
         self.assertIn("trajectory_stabilizer_patch", c3["emerged_this_cycle"])
 
-        # Cycle 4 automatically resolves cleanly and restores full compliance
         c4 = self_healing_core.step("Unknown shock")
         self.assertIn("RESOLVED", c4["output"])
         self.assertTrue(c4["self_audit_compliant"])
+
+    def test_nested_vsm_multi_layer_inheritance(self):
+        """Nested VSM children escalate shocks up to Parent and inherit emerged policy top-down."""
+        parent, children, meta_auditor = create_nested_vsm(
+            enterprise_name="Test_VSM_Org",
+            unit_names=["Alpha", "Beta"],
+            epsilon=0.0001,
+            auto_audit=True,
+        )
+        alpha, beta = children
+
+        # Gen 1: Alpha hits shock and escalates 0.0001 remainder to Parent
+        res_a1 = alpha.step("EU regulatory_shock")
+        res_b1 = beta.step("Normal sync")
+        res_p1 = parent.step("Gen 1 synthesis")
+
+        self.assertEqual(len(res_a1["escalated_to_parent"]), 1)
+        self.assertIn("RESOLVED", res_b1["output"])
+        self.assertIn("cross_border_compliance_engine", res_p1["emerged_this_cycle"])
+
+        # Gen 2: Both Alpha and Beta inherit Parent policy in Slot I and resolve shocks immediately
+        res_a2 = alpha.step("EU regulatory_shock")
+        res_b2 = beta.step("APAC regulatory_shock")
+        parent.step("Gen 2 synthesis")
+        meta_res = meta_auditor.step([parent, alpha, beta])
+
+        self.assertIn("RESOLVED", res_a2["output"])
+        self.assertIn("RESOLVED", res_b2["output"])
+        self.assertTrue(meta_res["output"]["all_nodes_compliant"])
+        self.assertTrue(meta_res["self_audit_compliant"])
 
 if __name__ == "__main__":
     unittest.main()
