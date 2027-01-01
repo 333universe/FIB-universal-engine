@@ -6,6 +6,8 @@ The FIB Universal Engine prevents autonomous AI agents, software services, and o
 
 ![Self-Healing Trajectory vs. Orbital Trap](assets/decision_audit_demo.png)
 
+![Self-Healing Trajectory vs. Orbital Trap](assets/decision_audit_demo.png)
+
 ## Interactive Demos (Zero Setup)
 
 - **Project & AI Decision Auditor:** Open [notebooks/FIB_Decision_Auditor.ipynb](notebooks/FIB_Decision_Auditor.ipynb) in Google Colab to stress-test systems with interactive sliders.
