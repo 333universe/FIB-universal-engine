@@ -120,6 +120,42 @@ class TestFIBRegimes(unittest.TestCase):
         # Audit the meta-audit engine itself
         self_verdict = audit_kernel(meta_audit_engine)
         self.assertTrue(self_verdict["compliant"], f"Self-audit failed: {self_verdict['warnings']}")
+        
+    def test_v2_closed_loop_self_audit_healing(self):
+        """With auto_audit=True, the kernel detects its own orbital trap and self-heals."""
+        def adaptive_algedonic(state, signal):
+            if signal.get("type") == "SELF_AUDIT_CORRECTION":
+                return "trajectory_stabilizer_patch"
+            return None
+
+        self_healing_core = FIBKernel(
+            name="V2_Autonomous_Kernel",
+            foundation_fn=lambda s, x: {"rules": {"patches": list(s.emergent_capabilities)}},
+            environment_fn=lambda s, x: {"context": {"input": x}},
+            structure_fn=lambda s, x: {
+                "output": (
+                    "RESOLVED: Stabilized via emergent patch"
+                    if "trajectory_stabilizer_patch" in s.emergent_capabilities
+                    else "BLOCKED: Recurring unknown friction"
+                )
+            },
+            algedonic_handler=adaptive_algedonic,
+            epsilon=0.0001,
+            auto_audit=True,
+        )
+
+        # Cycles 1-3 hit an unflagged blocker until Cycle 3 triggers ORBITAL_TRAP
+        self_healing_core.step("Unknown shock")
+        self_healing_core.step("Unknown shock")
+        c3 = self_healing_core.step("Unknown shock")
+
+        # Self-audit catches the orbital trap at the end of Cycle 3 and injects the patch
+        self.assertIn("trajectory_stabilizer_patch", c3["emerged_this_cycle"])
+
+        # Cycle 4 automatically resolves cleanly and restores full compliance
+        c4 = self_healing_core.step("Unknown shock")
+        self.assertIn("RESOLVED", c4["output"])
+        self.assertTrue(c4["self_audit_compliant"])
 
 if __name__ == "__main__":
     unittest.main()
