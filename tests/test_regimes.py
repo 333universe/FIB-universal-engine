@@ -1,16 +1,29 @@
 """
-tests/test_regimes.py
-Automated Regime, Trajectory, Self-Referential & Nested VSM Tests for FIB Universal Engine v2.0.
+tests/test_regimes.py (v3.0.0)
+Complete Automated Verification Suite for the FIB Universal Engine & Cybernetic OS.
+
+Verifies:
+1. Regime 1 (eps = 0.0): Frozen equilibrium — zero emergence under shock.
+2. Regime 2 (eps = 0.0001): Generative emergence across all four single-layer domain adapters.
+3. Regime 3 (eps >= 0.5): Chaotic collapse — over-unconstrained regime detection.
+4. Fractal VSM Escalation: Child kernel escalating unresolved 0.0001 signals to Parent.
+5. Trajectory Trap Detection: Catching an ORBITAL_TRAP (heading within, failing to land within).
+6. Self-Referential Audit: Topological Audit running inside a FIBKernel evaluating itself as compliant.
+7. Closed-Loop Self-Healing (v2.0): auto_audit=True detecting an orbital trap and self-healing.
+8. Nested VSM Multi-Layer Inheritance: Top-down policy broadcast & bottom-up algedonic escalation.
+9. FIB Cybernetic OS Runtime (v3.0): Priority scheduling, 0.0001 IRQ routing & full OS self-audit.
 """
 
 import unittest
 from fib_core.kernel import FIBKernel
 from fib_core.audit import audit_kernel
+from fib_core.os_runtime import FIBOSRuntime
 from adapters.ai_swarm import create_ai_swarm
 from adapters.business_vsm import create_business_vsm
 from adapters.bio_evolution import create_bio_evolution
 from adapters.software_healing import create_software_healing
 from adapters.nested_vsm import create_nested_vsm
+
 
 class TestFIBRegimes(unittest.TestCase):
 
@@ -163,7 +176,6 @@ class TestFIBRegimes(unittest.TestCase):
         )
         alpha, beta = children
 
-        # Gen 1: Alpha hits shock and escalates 0.0001 remainder to Parent
         res_a1 = alpha.step("EU regulatory_shock")
         res_b1 = beta.step("Normal sync")
         res_p1 = parent.step("Gen 1 synthesis")
@@ -172,7 +184,6 @@ class TestFIBRegimes(unittest.TestCase):
         self.assertIn("RESOLVED", res_b1["output"])
         self.assertIn("cross_border_compliance_engine", res_p1["emerged_this_cycle"])
 
-        # Gen 2: Both Alpha and Beta inherit Parent policy in Slot I and resolve shocks immediately
         res_a2 = alpha.step("EU regulatory_shock")
         res_b2 = beta.step("APAC regulatory_shock")
         parent.step("Gen 2 synthesis")
@@ -182,6 +193,51 @@ class TestFIBRegimes(unittest.TestCase):
         self.assertIn("RESOLVED", res_b2["output"])
         self.assertTrue(meta_res["output"]["all_nodes_compliant"])
         self.assertTrue(meta_res["self_audit_compliant"])
+
+    def test_v3_os_runtime_scheduling_and_self_audit(self):
+        """FIBOSRuntime schedules priority processes, routes 0.0001 IRQs, and audits itself."""
+        fib_os = FIBOSRuntime(os_name="Test_FIB_OS_v3")
+        parent_vsm, [alpha, beta], _ = create_nested_vsm(enterprise_name="OS_VSM_Corp")
+        swarm = create_ai_swarm(name="OS_Swarm")
+
+        os_self_kernel = FIBKernel(
+            name="OS_Self_Supervisor",
+            foundation_fn=lambda s, os_ref: {"rules": {"mounted": len(os_ref.process_table)}},
+            environment_fn=lambda s, os_ref: {"context": {"tick": os_ref.clock_tick}},
+            structure_fn=lambda s, os_ref: {"output": os_ref.system_audit()},
+            algedonic_handler=lambda s, sig: None,
+            epsilon=0.0001,
+            auto_audit=True,
+        )
+
+        pid_a = fib_os.mount_process(alpha, priority=10)
+        pid_b = fib_os.mount_process(beta, priority=10)
+        pid_s = fib_os.mount_process(swarm, priority=10)
+        pid_p = fib_os.mount_process(parent_vsm, priority=1)
+        pid_os = fib_os.mount_process(os_self_kernel, priority=0)
+
+        # Tick 1: Edge shocks fire 0.0001 IRQs across VSM child and AI Swarm
+        t1 = fib_os.tick({
+            pid_a: "EU regulatory_shock",
+            pid_b: "Routine sync",
+            pid_s: "Scrape live web",
+            pid_p: "Executive synthesis",
+            pid_os: fib_os,
+        })
+        self.assertEqual(t1["tick"], 1)
+        self.assertGreaterEqual(t1["system_health"]["total_irqs_routed"], 3)
+
+        # Tick 2: Inherited policies & spawned tools resolve all shocks cleanly; OS self-audits as compliant
+        t2 = fib_os.tick({
+            pid_a: "EU regulatory_shock",
+            pid_b: "APAC regulatory_shock",
+            pid_s: "Scrape live web",
+            pid_p: "Executive synthesis",
+            pid_os: fib_os,
+        })
+        self.assertTrue(t2["system_health"]["all_processes_compliant"])
+        self.assertTrue(audit_kernel(os_self_kernel)["compliant"])
+
 
 if __name__ == "__main__":
     unittest.main()
