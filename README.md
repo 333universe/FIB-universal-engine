@@ -45,8 +45,10 @@ See [MANIFESTO.md](MANIFESTO.md) for the full specification and [tests/test_regi
 
 ## Support This Independent Research
 
-This engine is built and maintained from by an independent researcher on a fixed Social Security income, and it is released free under the [CC0-1.0 Public Domain license](LICENSE).
+This engine is built and maintained from an Android phone by an independent researcher on a fixed Social Security income, and it is released free under the [CC0-1.0 Public Domain license](LICENSE).
 
 Modest hardware or compute sponsorship directly funds a basic laptop, reliable connectivity, and expanded multi-agent benchmarks.
 
-- **Sponsor / Contact:** Open an Issue or Discussion in this repository to connect, collaborate, or support the roadmap.
+- **Support via Ko-fi:** [Support 333universe on Ko-fi](https://ko-fi.com/333universe) (0% platform fees toward a laptop and reliable connectivity).
+- **Collaborate / Discuss:** Open an Issue or Discussion in this repository to connect or share benchmark feedback.
+
